@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Fine Calculator — Lasallian Edition</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --green-deep:#00703c;
+    --green:#0b8a4a;
+    --green-soft:#e6f3ea;
+    --green-line:#cfe6d8;
+    --gold:#c79a2c;
+    --gold-soft:#fbf3df;
+    --red:#b3261e;
+    --red-soft:#fbeceb;
+    --ink:#1c2b23;
+    --ink-soft:#5c6d64;
+    --card:#ffffff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',Arial,Helvetica,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 12% 8%, var(--green-soft), transparent 50%),
+        radial-gradient(circle at 88% 92%, var(--gold-soft), transparent 50%),
+        #fbfdfb;
+    color:var(--ink);
+    padding:48px 20px;
+    display:flex;
+    justify-content:center;
+}
+
+.container{
+    width:100%;
+    max-width:660px;
+    background:var(--card);
+    padding:38px 36px 32px;
+    border-radius:14px;
+    border:1px solid var(--green-line);
+    border-top:6px solid var(--green-deep);
+    box-shadow:0 24px 50px -28px rgba(0,60,32,.35);
+    position:relative;
+}
+
+.star{
+    position:absolute;
+    top:-15px;
+    left:50%;
+    transform:translateX(-50%);
+    width:30px;
+    height:30px;
+    background:var(--gold);
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+    box-shadow:0 3px 8px rgba(0,0,0,.2);
+}
+
+.eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--green-deep);
+    font-weight:500;
+    margin:14px 0 6px;
+    text-align:center;
+}
+
+h1{
+    font-family:'Playfair Display',serif;
+    font-size:26px;
+    font-weight:700;
+    text-align:center;
+    margin-bottom:6px;
+    color:var(--green-deep);
+    letter-spacing:-.01em;
+    transition:color .3s ease;
+}
+
+.subhead{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-bottom:24px;
+    line-height:1.5;
+}
+
+.divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:24px 0 20px;
+}
+.divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--green-line);
+}
+.divider span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:.15em;
+    color:var(--gold);
+    text-transform:uppercase;
+}
+
+label{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:14px 0 5px;
+}
+
+input,select{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--green-line);
+    border-radius:8px;
+    background:#fbfdfb;
+    font-size:14.5px;
+    color:var(--ink);
+    transition:border-color .25s ease, background .25s ease;
+}
+
+input:focus,select:focus{
+    outline:none;
+    border-color:var(--green);
+    background:var(--green-soft);
+}
+
+input::placeholder{ color:#9aa89f; }
+
+input.field-error, select.field-error{
+    border-color:var(--red);
+    background:var(--red-soft);
+}
+
+.field-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+button{
+    padding:13px;
+    width:100%;
+    border:1px solid var(--green-deep);
+    background:var(--green-deep);
+    color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:.02em;
+    cursor:pointer;
+    border-radius:8px;
+    margin-top:22px;
+    transition:background .2s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+button:hover{
+    background:#00532c;
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px -10px rgba(0,60,32,.45);
+}
+
+button:active{ transform:translateY(0); }
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+}
+
+.status-msg{
+    margin-top:12px;
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    min-height:16px;
+}
+
+.status-msg.ok{ color:var(--green-deep); }
+.status-msg.err{ color:var(--red); }
+.status-msg.pending{ color:var(--ink-soft); }
+
+.result{
+    margin-top:24px;
+    padding:22px;
+    background:var(--green-soft);
+    border:1px solid var(--green-line);
+    border-radius:10px;
+}
+
+.result h2{
+    font-family:'Playfair Display',serif;
+    font-size:18px;
+    color:var(--green-deep);
+    margin-bottom:4px;
+}
+
+.badge{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:20px;
+    margin-left:8px;
+    vertical-align:middle;
+}
+
+.badge.on-time{
+    background:var(--green-soft);
+    color:var(--green-deep);
+    border:1px solid var(--green-deep);
+}
+
+.badge.overdue{
+    background:var(--red-soft);
+    color:var(--red);
+    border:1px solid var(--red);
+}
+
+.highlight{
+    color:var(--green-deep);
+    font-weight:bold;
+}
+
+.highlight.negative{
+    color:var(--red);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:14px;
+    background:#fff;
+    border-radius:8px;
+    overflow:hidden;
+}
+
+table,th,td{
+    border:1px solid var(--green-line);
+}
+
+th,td{
+    padding:9px 10px;
+    text-align:center;
+    font-size:13.5px;
+}
+
+th{
+    background:var(--green-deep);
+    color:#fff;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    font-weight:500;
+}
+
+tr:nth-child(even){
+    background:var(--gold-soft);
+}
+
+.note{
+    margin-top:14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--gold);
+    text-align:center;
+    letter-spacing:.04em;
+}
+
+.rate-list{
+    margin-top:14px;
+    padding:14px 16px;
+    background:#fff;
+    border:1px dashed var(--green-line);
+    border-radius:8px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+}
+
+.rate-list strong{
+    color:var(--green-deep);
+}
+
+.motto{
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-top:26px;
+}
+
+@media (max-width:480px){
+    .field-row{ grid-template-columns:1fr; }
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<div class="star"></div>
+
+<div class="eyebrow">De La Salle · University Library</div>
+<h1 id="title">Book Request &amp; Fine Calculator</h1>
+<div class="subhead">Log a borrowed title and compute any overdue fine before it's recorded.</div>
+
+<div class="divider"><span>Borrower details</span></div>
+
+<label>Borrower name</label>
+<input type="text" id="borrowerName" placeholder="e.g. Maria Santos">
+
+<label>Email address</label>
+<input type="email" id="borrowerEmail" placeholder="e.g. maria.santos@dlsu.edu.ph">
+
+<label>Borrower type</label>
+<select id="borrowerType">
+<option value="Student">Student</option>
+<option value="Faculty">Faculty</option>
+<option value="Staff">Staff</option>
+</select>
+
+<div class="divider"><span>Book &amp; due dates</span></div>
+
+<label>Book title</label>
+<input type="text" id="bookTitle" placeholder="e.g. Noli Me Tangere">
+
+<div class="field-row">
+<div>
+<label>Due date</label>
+<input type="date" id="dueDate">
+</div>
+<div>
+<label>Return date</label>
+<input type="date" id="returnDate">
+</div>
+</div>
+
+<div class="rate-list">
+<strong>Fine rates:</strong> Student ₱5/day · Faculty ₱2/day · Staff ₱3/day. No fine if returned on or before the due date.
+</div>
+
+<button id="submitBtn" onclick="computeFine()">Compute &amp; Record</button>
+<div class="status-msg" id="statusMsg"></div>
+
+<div class="result" id="output">
+<h2>Fine Summary</h2>
+</div>
+
+<div class="motto">Arjan Sarinas BIT32</div>
+
+</div>
+
+<script>
+
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzz7hpTHU4TTDKsuAF4Pxpx21bw8uCqbWsMItfzSeYtxRrOnvYmovj4k8qFGt_gQbSD/exec";
+
+function computeFine(){
+
+    const statusMsg = document.getElementById("statusMsg");
+
+
+    let name       = document.getElementById("borrowerName").value.trim();
+    let email      = document.getElementById("borrowerEmail").value.trim();
+    let type       = document.getElementById("borrowerType").value;
+    let title      = document.getElementById("bookTitle").value.trim();
+    let dueDateVal = document.getElementById("dueDate").value;
+    let retDateVal = document.getElementById("returnDate").value;
+
+
+    document.querySelectorAll("input, select").forEach(function(box){
+        box.classList.remove("field-error");
+    });
+
+   
+    let missing = [];
+    if(name === "")  missing.push("borrowerName");
+    if(email === "") missing.push("borrowerEmail");
+    if(title === "") missing.push("bookTitle");
+    if(dueDateVal === "") missing.push("dueDate");
+    if(retDateVal === "") missing.push("returnDate");
+
+    if(missing.length > 0){
+
+        for(let i = 0; i < missing.length; i++){
+            document.getElementById(missing[i]).classList.add("field-error");
+        }
+        statusMsg.textContent = "Please complete all fields.";
+        statusMsg.className = "status-msg err";
+        return;
+    }
+
+    let dueDate = new Date(dueDateVal);
+    let retDate = new Date(retDateVal);
+
+
+    if(retDate < dueDate){
+        document.getElementById("returnDate").classList.add("field-error");
+        statusMsg.textContent = "Return date can't be before the due date.";
+        statusMsg.className = "status-msg err";
+        return;
+    }
+
+    let msPerDay = 1000 * 60 * 60 * 24;
+    let daysLate = Math.round((retDate - dueDate) / msPerDay);
+
+    // ---- Control structure: switch statement for the daily rate ----
+    let dailyRate = 0;
+    switch(type){
+        case "Student":
+            dailyRate = 5;
+            break;
+        case "Faculty":
+            dailyRate = 2;
+            break;
+        case "Staff":
+            dailyRate = 3;
+            break;
+        default:
+            dailyRate = 5;
+    }
+
+
+    let fine, isOverdue;
+    if(daysLate > 0){
+        fine = daysLate * dailyRate;
+        isOverdue = true;
+    } else {
+        fine = 0;
+        daysLate = 0;
+        isOverdue = false;
+    }
+
+
+    document.querySelector("#title").textContent = "Fine Calculated";
+
+    document.querySelectorAll("input, select").forEach(function(box){
+        box.style.background = "#fbf3df";
+    });
+
+
+    let result = document.getElementsByClassName("result")[0];
+
+
+    result.innerHTML = "";
+
+    let heading = document.createElement("h2");
+
+    heading.innerHTML = "Library Record" +
+        (isOverdue
+            ? '<span class="badge overdue">Overdue</span>'
+            : '<span class="badge on-time">On Time</span>');
+    heading.className = isOverdue ? "highlight negative" : "highlight";
+
+
+    result.appendChild(heading);
+
+
+    let table = document.createElement("table");
+
+    table.innerHTML = `
+
+<tr>
+<th>Description</th>
+<th>Value</th>
+</tr>
+
+<tr>
+<td>Borrower</td>
+<td>${name}</td>
+</tr>
+
+<tr>
+<td>Email</td>
+<td>${email}</td>
+</tr>
+
+<tr>
+<td>Borrower Type</td>
+<td>${type}</td>
+</tr>
+
+<tr>
+<td>Book Title</td>
+<td>${title}</td>
+</tr>
+
+<tr>
+<td>Due Date</td>
+<td>${dueDateVal}</td>
+</tr>
+
+<tr>
+<td>Return Date</td>
+<td>${retDateVal}</td>
+</tr>
+
+<tr>
+<td>Days Late</td>
+<td>${daysLate}</td>
+</tr>
+
+<tr>
+<td>Daily Rate</td>
+<td>₱${dailyRate.toFixed(2)}</td>
+</tr>
+
+<tr>
+<td><b>Total Fine</b></td>
+<td><b>₱${fine.toFixed(2)}</b></td>
+</tr>
+
+`;
+
+    result.appendChild(table);
+
+
+    let rows = document.getElementsByTagName("tr");
+    for(let i = 0; i < rows.length; i++){
+        if(i % 2 === 1){
+            rows[i].style.fontWeight = "bold";
+        }
+    }
+
+
+    let oldNote = document.querySelector(".note");
+    if(oldNote != null){
+        result.removeChild(oldNote);
+    }
+
+    let note = document.createElement("p");
+    note.textContent = isOverdue
+        ? "Please settle this fine at the circulation desk."
+        : "Returned on time — no fine due.";
+    note.setAttribute("class", "note");
+    result.appendChild(note);
+
+
+    recordToSheet({
+        name, email, type, title,
+        dueDate: dueDateVal,
+        returnDate: retDateVal,
+        daysLate, dailyRate, fine,
+        status: isOverdue ? "Overdue" : "On Time"
+    });
+}
+
+async function recordToSheet(data){
+
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if(APPS_SCRIPT_URL.indexOf("REPLACE_WITH") === 0){
+        statusMsg.textContent = "Set APPS_SCRIPT_URL in the script to enable recording.";
+        statusMsg.className = "status-msg err";
+        return;
+    }
+
+    submitBtn.disabled = true;
+    statusMsg.textContent = "Recording to Google Sheet…";
+    statusMsg.className = "status-msg pending";
+
+
+    try{
+        await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",         
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(data)
+        });
+
+
+        statusMsg.textContent = "Saved to Library Sheet ✓";
+        statusMsg.className = "status-msg ok";
+
+    } catch(error){
+        statusMsg.textContent = "Could not reach Google Sheet — check your connection.";
+        statusMsg.className = "status-msg err";
+
+    } finally{
+        submitBtn.disabled = false;
+    }
+}
+
+</script>
+
+</body>
+</html>
